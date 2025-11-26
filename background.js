@@ -1,38 +1,66 @@
-console.log('🎯 Download Organizer запущен!');
+console.log('🎯 Download Organizer started!');
 
-let fileTypes = {};
-let configCache = {};
+// File type mappings - users can modify these
+const fileTypes = {
+    // Images
+    'jpg': 'Images',
+    'jpeg': 'Images', 
+    'png': 'Images',
+    'gif': 'Images',
+    'webp': 'Images',
+    'bmp': 'Images',
+    'svg': 'Images',
+    
+    // Documents
+    'pdf': 'Documents',
+    'doc': 'Documents',
+    'docx': 'Documents',
+    'txt': 'Documents',
+    'rtf': 'Documents',
+    'xls': 'Documents',
+    'xlsx': 'Documents',
+    'ppt': 'Documents',
+    'pptx': 'Documents',
+    
+    // Archives
+    'zip': 'Archives',
+    'rar': 'Archives',
+    '7z': 'Archives',
+    'tar': 'Archives',
+    'gz': 'Archives',
+    
+    // Videos
+    'mp4': 'Videos',
+    'mov': 'Videos',
+    'avi': 'Videos',
+    'mkv': 'Videos',
+    'wmv': 'Videos',
+    'flv': 'Videos',
+    
+    // Audio
+    'mp3': 'Music',
+    'wav': 'Music',
+    'flac': 'Music',
+    'ogg': 'Music',
+    'm4a': 'Music',
+    
+    // Code
+    'js': 'Code',
+    'html': 'Code',
+    'css': 'Code',
+    'py': 'Code',
+    'java': 'Code',
+    'cpp': 'Code',
+    'json': 'Code',
+    'xml': 'Code'
+};
 
-// Загружаем настройки из config.json
-async function loadConfig() {
-    try {
-        const response = await fetch(chrome.runtime.getURL('config.json'));
-        const config = await response.json();
-        fileTypes = config.fileTypes;
-        console.log('✅ Настройки загружены из config.json');
-    } catch (error) {
-        // Если config.json нет - используем стандартные
-        fileTypes = {
-            'jpg': 'Images',
-            'pdf': 'Documents', 
-            'txt': 'Documents'
-        };
-        console.log('⚠️ Используются стандартные настройки');
-    }
-}
-
-// Перезагружаем настройки по команде
-chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
-    if (request.action === "reloadConfig") {
-        loadConfig();
-        sendResponse({status: "config reloaded"});
-    }
-});
-
-// Основная логика
+// Main download handler
 chrome.downloads.onDeterminingFilename.addListener((item, suggest) => {
     const extension = item.filename.split('.').pop().toLowerCase();
     const folder = fileTypes[extension] || 'Other';
+    
+    console.log(`📁 ${item.filename} → ${folder}/`);
     
     suggest({
         filename: folder + '/' + item.filename,
@@ -40,5 +68,4 @@ chrome.downloads.onDeterminingFilename.addListener((item, suggest) => {
     });
 });
 
-// Загружаем настройки при старте
-loadConfig();
+console.log('✅ Extension ready! File types loaded:', Object.keys(fileTypes).length);
